@@ -64,7 +64,7 @@ export function registerRoomHandlers(socket: Socket, roomManager: RoomManager): 
         data.userId = existing.userId;
         socket.join(room.code);
 
-        ack?.({ ...room.toState(), you: existing.toSummary() });
+        ack?.({ ...room.toState(), you: existing.toSummary(), messages: room.getRecentMessages() });
         return;
       }
 
@@ -77,7 +77,7 @@ export function registerRoomHandlers(socket: Socket, roomManager: RoomManager): 
       data.userId = newUserId;
       socket.join(room.code);
 
-      ack?.({ ...room.toState(), you: participant.toSummary() });
+      ack?.({ ...room.toState(), you: participant.toSummary(), messages: room.getRecentMessages() });
 
       socket.to(room.code).emit('user_joined', {
         username: participant.username,

@@ -21,3 +21,11 @@ export interface SyncStatePayload {
   currentTime: number;
   videoId: string | null;
 }
+
+export interface ChatMessage {
+  id: string;
+  userId: string;
+  username: string;
+  text: string;
+  timestamp: number;
+}

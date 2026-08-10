@@ -1,0 +1,21 @@
+name: Keep backend warm
+
+# Render's free tier spins a web service down after ~15 minutes of no traffic,
+# causing a ~30-60s cold start on the next request. This workflow pings the
+# backend's /health endpoint every 10 minutes so it never idles out.
+
+on:
+  schedule:
+    - cron: '*/10 * * * *' # every 10 minutes (GitHub may delay a few minutes under load)
+  workflow_dispatch: {} # allow manual runs from the Actions tab
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping backend health endpoint
+        run: |
+          echo "Pinging backend to keep it warm..."
+          curl -fsS --max-time 90 https://watch-party-server-5613.onrender.com/health \
+            && echo " -> OK" \
+            || echo " -> ping failed (server may be cold-starting; that's fine)"

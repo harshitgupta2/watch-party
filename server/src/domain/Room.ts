@@ -1,6 +1,6 @@
 import { Server } from 'socket.io';
 import { Participant } from './Participant';
-import { PlayState, RoomState, Role } from '../types';
+import { ChatMessage, PlayState, RoomState, Role } from '../types';
 
 export class Room {
   public hostId: string | null = null;
@@ -14,6 +14,10 @@ export class Room {
   // periodic heartbeat traffic — see getLiveCurrentTime().
   private playStartedAt: number | null = null;
   private participants = new Map<string, Participant>();
+  // Recent chat messages kept in memory so late joiners see context. Capped to
+  // avoid unbounded growth; chat is ephemeral by design (not persisted).
+  private messages: ChatMessage[] = [];
+  private static readonly MAX_MESSAGES = 100;
 
   constructor(
     public readonly roomId: string,
@@ -119,6 +123,17 @@ export class Room {
     if (!participant) return undefined;
     participant.role = role;
     return participant;
+  }
+
+  addMessage(message: ChatMessage): void {
+    this.messages.push(message);
+    if (this.messages.length > Room.MAX_MESSAGES) {
+      this.messages.splice(0, this.messages.length - Room.MAX_MESSAGES);
+    }
+  }
+
+  getRecentMessages(): ChatMessage[] {
+    return [...this.messages];
   }
 
   broadcast(event: string, payload: unknown): void {

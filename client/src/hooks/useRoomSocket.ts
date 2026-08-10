@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { io, Socket } from 'socket.io-client';
-import type { ParticipantSummary, PlayState, Role } from '../types';
+import type { ChatMessage, ParticipantSummary, PlayState, Role } from '../types';
 
 const SERVER_URL = import.meta.env.VITE_SERVER_URL as string;
 
@@ -13,6 +13,7 @@ interface JoinAck {
   playState?: PlayState;
   participants?: ParticipantSummary[];
   you?: ParticipantSummary;
+  messages?: ChatMessage[];
 }
 
 export function useRoomSocket(roomCode: string, username: string) {
@@ -30,6 +31,7 @@ export function useRoomSocket(roomCode: string, username: string) {
   const [videoId, setVideoId] = useState<string | null>(null);
   const [currentTime, setCurrentTime] = useState(0);
   const [playState, setPlayState] = useState<PlayState>('paused');
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
 
   useEffect(() => {
     if (!roomCode || !username) return;
@@ -54,6 +56,7 @@ export function useRoomSocket(roomCode: string, username: string) {
         setVideoId(ack.videoId ?? null);
         setCurrentTime(ack.currentTime ?? 0);
         setPlayState(ack.playState ?? 'paused');
+        setMessages(ack.messages ?? []);
       });
     });
 
@@ -96,6 +99,10 @@ export function useRoomSocket(roomCode: string, username: string) {
       setRemoved(true);
     });
 
+    socket.on('chat_message', (message: ChatMessage) => {
+      setMessages((prev) => [...prev, message]);
+    });
+
     return () => {
       socket.emit('leave_room', { roomId: roomCode });
       socket.disconnect();
@@ -116,6 +123,7 @@ export function useRoomSocket(roomCode: string, username: string) {
   const assignRole = (userId: string, role: Role) => socketRef.current?.emit('assign_role', { userId, role });
   const removeParticipant = (userId: string) => socketRef.current?.emit('remove_participant', { userId });
   const transferHost = (userId: string) => socketRef.current?.emit('transfer_host', { userId });
+  const sendMessage = (text: string) => socketRef.current?.emit('send_message', { text });
 
   return {
     connected,
@@ -126,6 +134,7 @@ export function useRoomSocket(roomCode: string, username: string) {
     videoId,
     currentTime,
     playState,
+    messages,
     play,
     pause,
     seek,
@@ -133,5 +142,6 @@ export function useRoomSocket(roomCode: string, username: string) {
     assignRole,
     removeParticipant,
     transferHost,
+    sendMessage,
   };
 }

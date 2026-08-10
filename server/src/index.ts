@@ -9,6 +9,7 @@ import { roomsRouter } from "./routes/rooms";
 import { registerRoomHandlers } from "./sockets/roomHandlers";
 import { registerPlaybackHandlers } from "./sockets/playbackHandlers";
 import { registerRoleHandlers } from "./sockets/roleHandlers";
+import { registerChatHandlers } from "./sockets/chatHandlers";
 
 const app = express();
 app.use(cors({
@@ -42,6 +43,7 @@ console.log("Socket Data:", socket.data);
   registerRoomHandlers(socket, roomManager);
   registerPlaybackHandlers(socket, roomManager);
   registerRoleHandlers(socket, roomManager);
+  registerChatHandlers(socket, roomManager);
 
   socket.on("disconnect", () => {
     console.log("User Disconnected:", socket.id);

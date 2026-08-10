@@ -10,6 +10,9 @@ export default function Home() {
   const [joinCode, setJoinCode] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  // Shown only when a request is slow — the free-tier backend can cold-start
+  // (~30-60s), so this tells the user it's waking up rather than hung.
+  const [wakingUp, setWakingUp] = useState(false);
 
   // Pre-fetch the YouTube IFrame API while the user is still on this screen, so
   // the player is ready the instant they enter a room (removes the first-room
@@ -30,12 +33,15 @@ export default function Home() {
     }
     setBusy(true);
     setError(null);
+    const wake = window.setTimeout(() => setWakingUp(true), 4000);
     try {
       const room = await createRoom();
       goToRoom(room.code);
     } catch {
       setError('Could not create room. Is the server running?');
     } finally {
+      window.clearTimeout(wake);
+      setWakingUp(false);
       setBusy(false);
     }
   };
@@ -52,12 +58,15 @@ export default function Home() {
     }
     setBusy(true);
     setError(null);
+    const wake = window.setTimeout(() => setWakingUp(true), 4000);
     try {
       await fetchRoom(joinCode.trim().toUpperCase());
       goToRoom(joinCode.trim().toUpperCase());
     } catch {
       setError('Room not found');
     } finally {
+      window.clearTimeout(wake);
+      setWakingUp(false);
       setBusy(false);
     }
   };
@@ -123,6 +132,13 @@ export default function Home() {
           {error && (
             <p className="mt-4 rounded-lg border border-red-500/20 bg-red-500/10 px-3 py-2 text-sm text-red-400">
               {error}
+            </p>
+          )}
+
+          {wakingUp && (
+            <p className="mt-4 flex items-center gap-2 rounded-lg border border-amber-500/20 bg-amber-500/10 px-3 py-2 text-sm text-amber-300">
+              <span className="h-3 w-3 animate-spin rounded-full border-2 border-amber-400/40 border-t-amber-300" />
+              Waking up the server… this can take up to a minute on the free tier.
             </p>
           )}
         </div>

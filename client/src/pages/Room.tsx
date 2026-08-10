@@ -3,6 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { useRoomSocket } from '../hooks/useRoomSocket';
 import { useYouTubePlayer } from '../hooks/useYouTubePlayer';
 import ParticipantList from '../components/ParticipantList';
+import Chat from '../components/Chat';
 import { extractVideoId, formatTime } from '../lib/youtube';
 
 const PLAYER_ELEMENT_ID = 'yt-player';
@@ -25,6 +26,7 @@ export default function Room() {
     videoId,
     currentTime,
     playState,
+    messages,
     play,
     pause,
     seek,
@@ -32,6 +34,7 @@ export default function Room() {
     assignRole,
     removeParticipant,
     transferHost,
+    sendMessage,
   } = useRoomSocket(code, username);
 
   const { applyRemoteState, getCurrentTime, getDuration, ready, muted, toggleMute } = useYouTubePlayer(PLAYER_ELEMENT_ID);
@@ -272,21 +275,25 @@ export default function Room() {
           </div>
 
           {/* Sidebar */}
-          <aside className="rounded-2xl border border-white/10 bg-white/5 p-4 lg:h-fit">
-            <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold text-white">
-              <span>Participants</span>
-              <span className="rounded-full bg-white/10 px-2 py-0.5 text-xs font-medium text-slate-300">
-                {participants.length}
-              </span>
-            </h3>
-            <ParticipantList
-              participants={participants}
-              you={you}
-              isHost={isHost}
-              onAssignRole={assignRole}
-              onRemove={removeParticipant}
-              onTransferHost={transferHost}
-            />
+          <aside className="flex flex-col gap-6 lg:h-fit">
+            <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
+              <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold text-white">
+                <span>Participants</span>
+                <span className="rounded-full bg-white/10 px-2 py-0.5 text-xs font-medium text-slate-300">
+                  {participants.length}
+                </span>
+              </h3>
+              <ParticipantList
+                participants={participants}
+                you={you}
+                isHost={isHost}
+                onAssignRole={assignRole}
+                onRemove={removeParticipant}
+                onTransferHost={transferHost}
+              />
+            </div>
+
+            <Chat messages={messages} you={you} connected={connected} onSend={sendMessage} />
           </aside>
         </div>
       </div>
