@@ -32,7 +32,6 @@ export class RoomManager {
   deleteIfEmpty(code: string): void {
     const room = this.rooms.get(code);
     if (room && room.participantCount === 0) {
-
       this.rooms.delete(code);
     }
   }
