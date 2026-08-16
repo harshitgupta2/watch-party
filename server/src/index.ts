@@ -16,7 +16,7 @@ const app = express();
 
 const allowedOrigins = [
   "http://localhost:5173",
-  "https://ai-resume-builder-silk-pi.vercel.app" // Add your Vercel URL for production
+  "https://watch-party-nine-lilac.vercel.app" // Add your Vercel URL for production
 ];
 
 app.use(cors({ origin: allowedOrigins }));
