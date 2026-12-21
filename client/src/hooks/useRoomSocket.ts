@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { io, Socket } from 'socket.io-client';
 import type { ChatMessage, ParticipantSummary, PlayState, Role } from '../types';
-
-const SERVER_URL = import.meta.env.VITE_SERVER_URL as string;
+import { SERVER_URL } from '../lib/config';
 
 interface JoinAck {
   error?: string;

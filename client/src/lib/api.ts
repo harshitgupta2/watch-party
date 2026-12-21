@@ -1,6 +1,5 @@
 import type { RoomState } from '../types';
-
-const SERVER_URL = import.meta.env.VITE_SERVER_URL as string;
+import { SERVER_URL } from './config';
 
 export async function createRoom(): Promise<{ roomId: string; code: string }> {
   const res = await fetch(`${SERVER_URL}/api/rooms`, { method: 'POST' });
